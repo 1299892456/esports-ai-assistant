@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>电竞AI助手 - 三合一MVP</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #1a1a2e;
+            font-family: "Microsoft YaHei", sans-serif;
+            color: #fff;
+            padding: 30px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: #00f5d4;
+            margin-bottom: 40px;
+            font-size: 26px;
+        }
+        .modules {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        .module-card {
+            background: #16213e;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 0 15px rgba(0,245,212,0.1);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .module-card h2 {
+            color: #00f5d4;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 18px;
+        }
+        /* 所有输入框样式统一 */
+        input, .text-input {
+            width: 100%;
+            height: 48px; /* 和右边输入框高度完全一致 */
+            padding: 12px;
+            margin-bottom: 15px;
+            background: #0f3460;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+        }
+        button {
+            width: 100%;
+            padding: 12px 0;
+            background: #00f5d4;
+            color: #16213e;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        .result {
+            padding: 15px;
+            background: #0f3460;
+            border-radius: 8px;
+            min-height: 120px;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            flex-grow: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>电竞AI助手 - 三合一MVP</h1>
+        <div class="modules">
+            <!-- 对局数据分析 -->
+            <div class="module-card">
+                <h2>对局数据分析</h2>
+                <input type="text" id="matchData" class="text-input" placeholder="输入对局数据（如击杀、经济、出装等）">
+                <button onclick="analyzeMatch()">开始分析</button>
+                <div class="result" id="analysisResult"></div>
+            </div>
+
+            <!-- 直播文案生成 -->
+            <div class="module-card">
+                <h2>直播文案生成</h2>
+                <input type="text" id="context" placeholder="输入直播场景/主题">
+                <button onclick="generateScript()">生成文案</button>
+                <div class="result" id="scriptResult"></div>
+            </div>
+
+            <!-- 英雄联盟知识问答 -->
+            <div class="module-card">
+                <h2>英雄联盟知识问答</h2>
+                <input type="text" id="question" placeholder="输入你的问题">
+                <button onclick="ragAsk()">提问</button>
+                <div class="result" id="ragResult"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function analyzeMatch() {
+            const data = document.getElementById("matchData").value;
+            const res = await fetch("/api/analyze", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({match_data: data})
+            });
+            const result = await res.json();
+            document.getElementById("analysisResult").innerText = JSON.stringify(result, null, 2);
+        }
+
+        async function generateScript() {
+            const context = document.getElementById("context").value;
+            const res = await fetch("/api/generate_script", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({context: context})
+            });
+            const result = await res.json();
+            document.getElementById("scriptResult").innerText = result.script;
+        }
+
+        async function ragAsk() {
+            const question = document.getElementById("question").value;
+            const res = await fetch("/api/rag_ask", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({question: question})
+            });
+            const result = await res.json();
+            document.getElementById("ragResult").innerText = result.answer + "\n\n参考来源：" + JSON.stringify(result.sources, null, 2);
+        }
+    </script>
+</body>
+</html>
